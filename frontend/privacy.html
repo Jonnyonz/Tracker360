@@ -27,7 +27,7 @@
         <main class="doc-texto">
             <section>
                 <h1>Política de Privacidad</h1>
-                <p class="doc-sub">Última actualización: noviembre de 2026.</p>
+                <p class="doc-sub">Última actualización: diciembre de 2026.</p>
                 <p>Tracker360 es un sistema de gestión de depósito que cada organización instala en su propio servidor o en un servidor dedicado. Esta política explica qué datos personales se tratan en el sistema, para qué y qué derechos tienen las personas, conforme a la <strong>Ley 25.326 de Protección de los Datos Personales</strong>, su Decreto reglamentario 1558/2001 y las normas de la Agencia de Acceso a la Información Pública (AAIP).</p>
                 <ul>
                     <li><strong>Responsable de los datos:</strong> la organización que usa Tracker360. Es la que decide qué datos se cargan, para qué y por cuánto tiempo, y ante quien se ejercen los derechos.</li>
@@ -38,7 +38,7 @@
             <section>
                 <h2>1. Qué datos se tratan</h2>
                 <ul>
-                    <li><strong>Usuarios del sistema:</strong> nombre, nombre de usuario, correo electrónico, rol y sucursal o sector asignados. La contraseña nunca se guarda: se guarda solo su resumen protegido con Argon2.</li>
+                    <li><strong>Usuarios del sistema:</strong> nombre, nombre de usuario, correo electrónico, rol y sucursal o sector asignados. La contraseña nunca se guarda: se guarda solo su resumen protegido con Argon2. Si la persona activa la verificación en dos pasos, se guarda la clave de su app de autenticación y el resumen de sus códigos de recuperación (nunca los códigos en texto).</li>
                     <li><strong>Ingreso con Google</strong> (si la organización lo activa): el correo y el nombre que informa Google al iniciar sesión. El primer ingreso de una persona que no tiene usuario crea con esos datos una solicitud de acceso, que un administrador aprueba o rechaza.</li>
                     <li><strong>Registro de auditoría:</strong> qué acción se hizo, quién, cuándo y desde qué dirección IP (ingresos, altas, movimientos de stock, despachos, cambios de configuración).</li>
                     <li><strong>Datos de la operación:</strong> artículos, stock, movimientos, pedidos, órdenes de compra, remitos, traspasos, devoluciones y los clientes y proveedores que carga la organización (razón social o nombre, CUIT y direcciones).</li>
@@ -98,6 +98,7 @@
                     <li>Contraseñas protegidas con Argon2.</li>
                     <li>Sesiones guardadas en el servidor, que se pueden cerrar o revocar, y protección contra CSRF.</li>
                     <li>Conexión cifrada (HTTPS) y límite de intentos de ingreso.</li>
+                    <li>Verificación en dos pasos optativa para cada usuario y, después de dos intentos fallidos, una verificación automática del navegador contra robots, sin servicios de terceros.</li>
                     <li>Las claves de los canales de venta y del agente de impresión se guardan solo como resumen, nunca en texto.</li>
                     <li>Acceso según el rol de cada usuario y registro de auditoría de las acciones importantes.</li>
                     <li>Copia de la base de datos antes de cada actualización.</li>

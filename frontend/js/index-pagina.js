@@ -106,6 +106,81 @@ document.addEventListener('DOMContentLoaded', async () => {
         errorBox.style.display = 'none';
     };
 
+    // --- Captcha y verificacion en dos pasos ---
+    const mfaForm = document.getElementById('mfaForm');
+    const mfaCodigo = document.getElementById('mfaCodigo');
+    const btnMfa = document.getElementById('btnMfa');
+    let mfaTicket = null;
+
+    const textoError = (data, porDefecto) => {
+        const d = data && data.detail;
+        if (typeof d === 'string') return d;
+        if (d && typeof d.msg === 'string') return d.msg;
+        if (Array.isArray(d)) return d.map(item => item.msg || 'Dato inválido').join(', ');
+        return porDefecto;
+    };
+
+    const postJSON = async (url, body) => {
+        const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        let data = null;
+        try { data = await resp.json(); } catch (e) { data = null; }
+        return { ok: resp.ok, status: resp.status, data };
+    };
+
+    const pideCaptcha = (r) => r.status === 400 && r.data && r.data.detail && r.data.detail.captcha === true;
+
+    const mostrarLogin = () => {
+        mfaTicket = null;
+        mfaForm.hidden = true;
+        loginForm.hidden = false;
+        document.getElementById('googleSection').classList.remove('oculto-mfa');
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Ingresar al Sistema';
+        passwordInput.value = '';
+        passwordInput.focus();
+    };
+
+    // Respuesta OK del login (clave o Google): o entra, o falta el codigo.
+    const despuesDeLogin = (data) => {
+        if (data && data.mfa) {
+            mfaTicket = data.ticket;
+            loginForm.hidden = true;
+            document.getElementById('googleSection').classList.add('oculto-mfa');
+            mfaForm.hidden = false;
+            mfaCodigo.value = '';
+            mfaCodigo.focus();
+            return;
+        }
+        redirectAfterLogin(data.role);
+    };
+
+    document.getElementById('btnMfaVolver').addEventListener('click', () => { hideError(); mostrarLogin(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mfaForm.hidden) { hideError(); mostrarLogin(); }
+    });
+
+    mfaForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError();
+        btnMfa.disabled = true;
+        btnMfa.textContent = 'Verificando...';
+        try {
+            const r = await postJSON('/api/auth/login/mfa', { ticket: mfaTicket || '', codigo: mfaCodigo.value.trim() });
+            if (r.ok) { redirectAfterLogin(r.data.role); return; }
+            const reiniciar = r.data && r.data.detail && r.data.detail.reiniciar;
+            errorBox.textContent = textoError(r.data, 'No se pudo verificar el código.');
+            errorBox.style.display = 'block';
+            if (reiniciar) { mostrarLogin(); return; }
+            mfaCodigo.value = '';
+            mfaCodigo.focus();
+        } catch (err) {
+            errorBox.textContent = 'No hay conexión con el servidor.';
+            errorBox.style.display = 'block';
+        }
+        btnMfa.disabled = false;
+        btnMfa.textContent = 'Verificar';
+    });
+
     try {
         const confResp = await fetch('/api/auth/google/config');
         if (confResp.ok) {
@@ -119,19 +194,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     btnSubmit.textContent = 'Verificando con Google...';
 
                     try {
-                        const resp = await fetch('/api/auth/google/verify', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ id_token: googleResponse.credential })
-                        });
-
-                        const data = await resp.json();
-                        if (!resp.ok) {
-                            const msg = typeof data.detail === 'string' ? data.detail : 'Error al autenticar con Google.';
-                            throw new Error(msg);
-                        }
-
-                        redirectAfterLogin(data.role);
+                        const r = await postJSON('/api/auth/google/verify', { id_token: googleResponse.credential });
+                        if (!r.ok) throw new Error(textoError(r.data, 'Error al autenticar con Google.'));
+                        despuesDeLogin(r.data);
                     } catch (err) {
                         showError(err.message);
                         btnSubmit.disabled = false;
@@ -168,33 +233,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         try {
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(credentials)
-            });
-
-            if (!response.ok) {
-                let errorMsg = 'Error al iniciar sesión.';
-                try {
-                    const errData = await response.json();
-                    if (errData && errData.detail) {
-                        if (typeof errData.detail === 'string') {
-                            errorMsg = errData.detail;
-                        } else if (Array.isArray(errData.detail)) {
-                            errorMsg = errData.detail.map(item => item.msg || 'Dato inválido').join(', ');
-                        }
-                    }
-                } catch (err) {
-                    if (response.status === 401 || response.status === 403) {
-                        errorMsg = 'Credenciales incorrectas o usuario inactivo.';
-                    }
-                }
-                throw new Error(errorMsg);
+            let r = await postJSON('/api/auth/login', credentials);
+            // Tras varios fallos el servidor pide una prueba de trabajo: la resuelve el navegador solo.
+            if (pideCaptcha(r)) {
+                btnSubmit.textContent = 'Verificando que no sos un robot...';
+                credentials.captcha = await jzCaptcha('/api/auth/captcha');
+                btnSubmit.textContent = 'Verificando...';
+                r = await postJSON('/api/auth/login', credentials);
             }
-
-            const data = await response.json();
-            redirectAfterLogin(data.role);
+            if (!r.ok) {
+                const porDefecto = (r.status === 401 || r.status === 403) ? 'Credenciales incorrectas o usuario inactivo.' : 'Error al iniciar sesión.';
+                throw new Error(textoError(r.data, porDefecto));
+            }
+            if (r.data && r.data.mfa) {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = 'Ingresar al Sistema';
+            }
+            despuesDeLogin(r.data);
 
         } catch (error) {
             showError(error.message);

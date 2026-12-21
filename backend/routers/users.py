@@ -31,12 +31,13 @@ class UserUpdate(BaseModel):
     sector_id: Optional[str] = None
     is_active: Optional[bool] = None
     password: Optional[str] = None
+    quitar_mfa: Optional[bool] = None  # el admin saca la verificacion en dos pasos (celular perdido)
 
 @router.get("")
 async def list_users(admin: dict = Depends(require_admin), conn: asyncpg.Connection = Depends(get_db_connection)):
     return [dict(u) for u in await conn.fetch("""
         SELECT u.id::text as id, u.username, u.full_name, u.role, u.is_active, u.email, 
-               u.branch_id, u.sector_id, u.created_at,
+               u.branch_id, u.sector_id, u.created_at, (u.mfa_secret IS NOT NULL) AS mfa,
                b.name as branch_name, s.name as sector_name 
         FROM users u 
         LEFT JOIN branches b ON u.branch_id = b.id::text 
@@ -105,16 +106,20 @@ async def update_user(identifier: str, data: UserUpdate, admin: dict = Depends(r
         params.append(get_password_hash(data.password.strip()))
         idx += 1
 
+    if data.quitar_mfa:
+        updates.append("mfa_secret = NULL, mfa_last_step = NULL, mfa_recovery = NULL")
+
     if updates:
         query = f"UPDATE users SET {', '.join(updates)} WHERE id = ${idx}"
         params.append(user["id"])
         await conn.execute(query, *params)
         # Cambiar la clave, desactivar al usuario o bajarlo a PREPARADOR cierra sus sesiones y revoca los
         # agentes de impresion que autorizo.
-        if (data.password and data.password.strip()) or data.is_active is False or \
+        if (data.password and data.password.strip()) or data.is_active is False or data.quitar_mfa or \
                 (data.role is not None and _validar_rol(data.role) == "PREPARADOR"):
             await invalidate_user_sessions(conn, user["id"])
-        await log_action(conn, admin.get("username", "admin"), "USER_UPDATE", f"Actualizó usuario {user['username']}")
+        await log_action(conn, admin.get("username", "admin"), "USER_UPDATE", f"Actualizó usuario {user['username']}"
+                         + (" (quitó la verificación en dos pasos)" if data.quitar_mfa else ""))
 
     return {"status": "success", "message": "Usuario actualizado correctamente."}
 

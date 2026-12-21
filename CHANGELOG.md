@@ -2,6 +2,25 @@
 
 Cambios de Tracker360, del más nuevo al más viejo. Cada entrada corresponde a un push a `main`.
 
+## 1.19.0 — 2026-12-21
+
+### Agregado
+- **Verificación en dos pasos, optativa por usuario.** Viene apagada. Cada uno la activa desde la página nueva
+  **Mi seguridad** (`/seguridad.html`: escudo al pie del menú del panel y botón en la Colectora). Se escanea un QR
+  con una app de autenticación, se confirma un código y se reciben 8 códigos de recuperación de un solo uso.
+  Activarla cierra las sesiones de los otros dispositivos. Desde ahí, después de la contraseña (o de Google) el
+  ingreso pide el código de 6 números (`POST /api/auth/login/mfa`). Un mismo código no sirve dos veces.
+- **El administrador puede quitarla** (Usuarios → Editar → "Quitar la verificación en dos pasos") para quien perdió
+  el celular y los códigos. La lista de usuarios marca "2 PASOS" en quien la tiene.
+- **Captcha después de 2 fallos.** Con dos claves o códigos errados en la cuenta (desde cualquier IP) o desde esa IP,
+  el ingreso pide una prueba de trabajo (formato ALTCHA, sin servicios de terceros) que el navegador resuelve solo
+  en menos de un segundo. Pedir el captcha no gasta intentos; el límite de 5 intentos y el bloqueo siguen igual. Un
+  usuario inexistente se comporta igual que uno real.
+
+### Cambiado
+- jztech-core 0.3.0 (suma `segno` para el QR). Migración `0014_mfa_y_captcha` (columnas nuevas en `users`, se
+  aplica sola al arrancar).
+
 ## 1.18.0 — 2026-11-19
 
 ### Agregado

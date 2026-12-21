@@ -166,6 +166,7 @@
             <span class="av" id="rail-user-ini">—</span>
             <div class="who"><b id="rail-user-nombre">Cargando…</b><small id="rail-user-rol"></small></div>
             <button type="button" class="ib" title="Tema Visual" data-on-click="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+            <button type="button" class="ib" title="Mi seguridad (verificación en dos pasos)" data-on-click="irA('/seguridad.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></button>
             <button type="button" class="ib out" title="Cerrar Sesión" id="btnLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></button>
         </div>
     </aside>
@@ -2166,6 +2167,10 @@
                 </div>
                 <div class="form-group"><label>Sucursal Asignada</label><select id="edit-user-branch" data-on-change="onUserBranchChange('edit-user-branch', 'edit-user-sector')"><option value="">-- Todas / Sin restricción --</option></select></div>
                 <div class="form-group"><label>Sector Asignado</label><select id="edit-user-sector"><option value="">-- Todos / Sin restricción --</option></select></div>
+                <div class="form-group" id="edit-user-mfa" hidden>
+                    <label style="display:flex; gap:8px; align-items:center; font-weight:normal;"><input type="checkbox" id="edit-user-quitar-mfa" style="width:auto;"> Quitar la verificación en dos pasos</label>
+                    <small class="text-muted">Solo si perdió el celular y los códigos de recuperación. Se cierran sus sesiones y entra con la contraseña; después la puede volver a activar.</small>
+                </div>
                 <button type="submit" class="btn-submit" style="margin-top:1.5rem; width:100%; justify-content:center;">Guardar Cambios</button>
             </form>
         </div>
@@ -2649,7 +2654,7 @@
     <script src="js/api.js?v=20261007_2"></script>
     <script src="js/admin-core.js?v=20261112_1"></script>
     <script src="js/ayuda.js?v=20261112_5"></script>
-    <script src="js/users.js?v=20261112_1"></script>
+    <script src="js/users.js?v=20261221_1"></script>
     <script src="js/entities.js?v=20261003_1"></script>
     <script src="js/items.js?v=20261112_1"></script>
     <script src="js/warehouse.js?v=20261112_1"></script>

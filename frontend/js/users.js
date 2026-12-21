@@ -38,7 +38,7 @@ async function loadUsers() {
                     <td><span class="badge ${u.role === 'ADMIN' ? 'badge-info' : u.role === 'SUPERVISOR' ? 'badge-warning' : 'badge-neutral'}">${escapeHTML(u.role)}</span></td>
                     <td><small>${escapeHTML(u.branch_name || 'Todas')}</small></td>
                     <td><small>${escapeHTML(u.sector_name || 'Todos')}</small></td>
-                    <td><span class="badge badge-success">ACTIVO</span></td>
+                    <td><span class="badge badge-success">ACTIVO</span>${u.mfa ? ' <span class="badge badge-info" title="Verificación en dos pasos activa">2 PASOS</span>' : ''}</td>
                     <td>
                         <button class="btn-secondary" style="padding:3px 8px; font-size:0.75rem;" data-on-click="openEditUserModal(${jsArg(u.id)})">Editar</button>
                     </td>
@@ -194,6 +194,8 @@ function openEditUserModal(userId) {
     document.getElementById('edit-user-email').value = user.email || '';
     document.getElementById('edit-user-role').value = user.role;
     document.getElementById('edit-user-active').value = String(user.is_active);
+    document.getElementById('edit-user-mfa').hidden = !user.mfa;
+    document.getElementById('edit-user-quitar-mfa').checked = false;
 
     populateUserBranchSectorDropdowns('edit-user-branch', 'edit-user-sector');
     
@@ -224,6 +226,9 @@ async function submitEditUser(event) {
 
     if (passwordVal && passwordVal.trim()) {
         payload.password = passwordVal.trim();
+    }
+    if (document.getElementById('edit-user-quitar-mfa').checked) {
+        payload.quitar_mfa = true;
     }
 
     try {

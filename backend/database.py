@@ -187,6 +187,10 @@ async def _login_limits(conn: asyncpg.Connection):
     except ValueError: lockout_mins = 15
     return max_attempts, lockout_mins
 
+async def login_attempts(key: str, conn: asyncpg.Connection) -> int:
+    """Intentos fallidos vigentes de la clave, sin contar uno nuevo (para decidir si se pide captcha)."""
+    return await conn.fetchval("SELECT CASE WHEN blocked_until <= now() THEN 0 ELSE attempts END FROM auth_rate_limits WHERE ip_address = $1", key) or 0
+
 async def reserve_login_attempt(key: str, conn: asyncpg.Connection) -> None:
     """Cuenta el intento ANTES de verificar la clave, en una sola sentencia: intentos simultaneos no
     pueden pasar todos el control. 429 si la clave esta bloqueada o se pasa del maximo."""

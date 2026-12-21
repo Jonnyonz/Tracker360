@@ -136,6 +136,9 @@
         }
 
         /* Manejo de Errores */
+        .mfa-texto { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 1rem; text-align: center; }
+        .google-section.oculto-mfa { display: none !important; }
+        .mfa-volver { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.9rem; width: 100%; padding: 0.6rem; }
         .error-box {
             background-color: rgba(213, 0, 0, 0.08); 
             color: var(--danger); 
@@ -319,6 +322,18 @@
             <button type="submit" class="btn-submit" id="btnSubmit">Ingresar al Sistema</button>
         </form>
 
+        <!-- Segundo paso: solo para cuentas con verificación en dos pasos (js/index-pagina.js) -->
+        <form id="mfaForm" hidden>
+            <p class="mfa-texto">Escribí el código de 6 números de tu app de autenticación.</p>
+            <div class="form-group">
+                <label for="mfaCodigo">Código de verificación</label>
+                <input type="text" id="mfaCodigo" class="font-mono" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required>
+            </div>
+            <button type="submit" class="btn-submit" id="btnMfa">Verificar</button>
+            <p class="mfa-texto"><small>¿Perdiste el celular? Usá uno de tus códigos de recuperación (xxxxx-xxxxx).</small></p>
+            <button type="button" class="mfa-volver" id="btnMfaVolver">&larr; Volver</button>
+        </form>
+
         <div id="googleSection" class="google-section">
             <div class="divider">
                 <div class="divider-line"></div>
@@ -370,6 +385,7 @@
         <span><a href="/instructivo.html">Instructivo</a> &middot; <a href="/privacy.html">Privacidad</a> &middot; <a href="/terms.html">Términos</a> &middot; <a href="mailto:jonaiker.jimenez.g@gmail.com?subject=Soporte%20Tracker360">Soporte</a></span>
     </footer>
 
-    <script src="js/index-pagina.js?v=20261001_1"></script>
+    <script src="/jz/seguridad.js?v=0.3.0"></script>
+    <script src="js/index-pagina.js?v=20261221_1"></script>
 </body>
 </html>
